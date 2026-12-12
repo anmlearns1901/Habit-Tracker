@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="icon" href="icon.jpg">
+<title>Habits</title>
+<style>
+  :root { --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#f2f2f7; --muted:#8e8e93; --dim:#636366; --line:#3a3a3c; --accent:#30d158; --red:#ff453a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif; }
+  body { padding:12px 14px 120px; min-height:100vh; }
+  button, input, textarea { font:inherit; color:inherit; }
+  button { border:0; background:none; cursor:pointer; padding:0; }
+  button:active { transform:scale(.97); }
+  svg.ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; display:block; }
+  svg.flame { width:14px; height:14px; display:inline-block; vertical-align:-2px; margin-right:4px; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .round { width:42px; height:42px; border-radius:21px; background:var(--card); display:flex; align-items:center; justify-content:center; color:var(--accent); flex-shrink:0; }
+  .eyebrow { font-size:12px; letter-spacing:1.5px; color:var(--muted); margin-top:18px; text-transform:uppercase; }
+  h1 { font-size:26px; margin:6px 0 16px; font-weight:700; line-height:1.2; }
+  .card { background:var(--card); border-radius:18px; padding:14px; margin-bottom:12px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .emoji { font-size:20px; margin-right:6px; }
+  .badge { display:inline-flex; align-items:center; gap:2px; font-size:12px; font-weight:600; padding:5px 10px; border-radius:12px; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; padding:3px 8px; border-radius:10px; }
+  .check { width:40px; height:40px; border-radius:12px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#000; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .wk { font-size:11px; color:var(--muted); text-align:center; padding-bottom:2px; }
+  .mcell { aspect-ratio:1; border-radius:9px; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .mcell.today { outline:2px solid var(--accent); outline-offset:-2px; }
+  .dcell { background:var(--card2); border-radius:10px; min-height:62px; padding:5px; text-align:left; display:flex; flex-direction:column; }
+  .dcell.empty { background:transparent; }
+  .dcell.sel { outline:2px solid var(--accent); }
+  .dcell.today .num { color:var(--accent); font-weight:700; }
+  .dcell .num { font-size:12px; }
+  .dots { display:flex; flex-wrap:wrap; gap:2px; margin-top:auto; }
+  .dot { width:15px; height:15px; border-radius:4px; font-size:9px; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .tile { border-radius:14px; padding:10px; text-align:left; min-height:82px; display:flex; flex-direction:column; justify-content:space-between; }
+  .tile small { font-size:11px; opacity:.85; }
+  .day-row { background:var(--card); border-radius:14px; padding:12px; margin-bottom:8px; }
+  .day-row > button.row { width:100%; }
+  .pill-item { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; border-radius:14px; background:var(--card2); font-size:13px; margin:3px; }
+  .chip.off { opacity:.35; }
+  .seg { display:flex; background:var(--card); border-radius:11px; padding:3px; gap:2px; }
+  .seg button { flex:1; padding:8px 4px; border-radius:8px; font-size:13px; color:var(--muted); }
+  .seg button.on { background:var(--card2); color:var(--text); font-weight:600; }
+  .bar-track { height:10px; background:var(--card2); border-radius:6px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:6px; }
+  .htrack { height:8px; background:var(--card2); border-radius:4px; overflow:hidden; margin:4px 0 10px; }
+  .hfill { height:100%; border-radius:4px; }
+  .hrow { display:flex; justify-content:space-between; font-size:13px; margin-top:8px; }
+  .strip { display:flex; flex-wrap:wrap; gap:3px; margin:10px 0 4px; }
+  .sq2 { width:14px; height:14px; border-radius:3px; display:inline-block; }
+  .section-title { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:18px 4px 8px; }
+  .quote { font-style:italic; color:#d1d1d6; }
+  .primary { background:var(--accent); color:#000; font-weight:600; padding:10px 16px; border-radius:12px; }
+  .ghost { background:var(--card2); padding:9px 14px; border-radius:12px; }
+  .danger { color:var(--red); }
+  .swatches { display:flex; flex-wrap:wrap; gap:9px; }
+  .swatch { width:32px; height:32px; border-radius:16px; border:3px solid transparent; }
+  .swatch.on { border-color:#fff; box-shadow:0 0 0 2px #000 inset; }
+  .lbl { font-size:12px; color:var(--muted); display:block; margin:14px 0 6px; text-transform:uppercase; letter-spacing:1px; }
+  input[type=text], input[type=date], textarea { width:100%; background:var(--card2); border:0; border-radius:10px; padding:11px; color:var(--text); }
+  input[type=date] { width:48%; }
+  input[type=file] { color:var(--muted); max-width:100%; }
+  textarea { resize:vertical; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:grid; grid-template-columns:repeat(5,1fr); background:rgba(28,28,30,.97); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  nav button { display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--dim); padding:6px 0; border-radius:12px; }
+  nav button .lab { font-size:12px; }
+  nav button.on { color:var(--accent); background:var(--card2); font-weight:600; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <button class="round" data-act="tab" data-tab="data" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg></button>
+  <button class="round" data-act="newgoal" aria-label="Add goal"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div class="eyebrow" id="today-label"></div>
+<h1 id="motto">A little, every day.</h1>
+<div id="app"></div>
+
+<nav>
+  <button data-act="tab" data-tab="home"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="lab">Home</span></button>
+  <button data-act="tab" data-tab="today"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lab">Today</span></button>
+  <button data-act="tab" data-tab="cal"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span class="lab">Calendar</span></button>
+  <button data-act="tab" data-tab="reports"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="12" width="3" height="8"/><rect x="10.5" y="7" width="3" height="13"/><rect x="17" y="3" width="3" height="17"/></svg><span class="lab">Reports</span></button>
+  <button data-act="tab" data-tab="data"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg><span class="lab">Data</span></button>
+</nav>
+
+<script>
+// ---------- Constants ----------
+const KEY = 'habits-dark-v2';
+const OLD_KEY = 'habits-dark-v1';
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WK_HTML = DAYS.map(d => `<div class="wk">${d[0]}</div>`).join('');
+const REASONS = ['Traveling', 'Lazy', 'Wanted rest', "Didn't feel like it"];
+const PALETTE = [
+  '#30d158','#0a84ff','#ff9f0a','#ffd60a','#ff375f',
+  '#bf5af2','#64d2ff','#ff453a','#5e5ce6','#ac8e68',
+  '#00c7be','#ff6bd6','#ff2d55','#8fd14f','#a2845e',
+  '#7d7aff','#ff6482','#40c8e0','#f5a623','#e5e5ea'
+];
+const MOTTOS = [
+  'Small steps, done daily, become big change.',
+  "You don't have to be perfect. Just keep showing up.",
+  'Consistency beats intensity.',
+  "Today's effort is tomorrow's habit.",
+  'One check mark at a time.',
+  'Progress, not perfection.',
+  'Show up for the small things.',
+  'What you repeat, you become.',
+  'A little, every day adds up.',
+  'Momentum starts with one good day.',
+  'Keep the chain unbroken.',
+  'Make it easy, then make it daily.',
+  'Your future self is counting on today.',
+  'Do the next small thing.',
+  'Discipline is choosing what you want most.',
+  'Rest counts too, as long as you return.',
+  'Every checkmark is a vote for who you are becoming.',
+  'Start where you are. Begin now.',
+  'Slow progress is still progress.',
+  'Be patient, be steady, be kind to yourself.'
+];
+const SUGGEST = {
+  'Traveling': 'Plan a short version for trip days, such as 5 minutes instead of the full goal.',
+  'Lazy': 'Make the goal smaller on low-energy days so starting is easy.',
+  'Wanted rest': 'Schedule a planned rest day for this goal so it stops feeling like a surprise.',
+  "Didn't feel like it": 'Attach this goal to something you already do each day, like right after breakfast.',
+  'No reason yet': 'Answer the "Why?" prompts so the report can show your real pattern.'
+};
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseKey(k) { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(k, n) { const d = parseKey(k); d.setDate(d.getDate() + n); return keyOf(d); }
+function todayKey() { return keyOf(new Date()); }
+function monthStart(k) { return k.slice(0, 8) + '01'; }
+function monthEnd(k) { const d = parseKey(k); return keyOf(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+function minK(a, b) { return a < b ? a : b; }
+function rangeKeys(a, b) { const out = []; let k = a, n = 0; while (k <= b && n < 800) { out.push(k); k = addDays(k, 1); n++; } return out; }
+function monthKeys(anchor) {
+  const keys = [], x = parseKey(monthStart(anchor)), m = x.getMonth();
+  while (x.getMonth() === m) { keys.push(keyOf(x)); x.setDate(x.getDate() + 1); }
+  return keys;
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
+function fmtLong(k) { return parseKey(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
+function mottoFor(k) {
+  const n = Math.floor(parseKey(k).getTime() / 86400000);
+  return MOTTOS[((n % MOTTOS.length) + MOTTOS.length) % MOTTOS.length];
+}
+const ICON = {
+  left: '<path d="M15 18l-6-6 6-6"/>',
+  right: '<path d="M9 18l6-6-6-6"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'
+};
+function ico(name) { return `<svg class="ic" viewBox="0 0 24 24">${ICON[name]}</svg>`; }
+function flame(color) {
+  return `<svg class="flame" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5.3 1.5 1 2.5 2 2.8C11.2 7.5 11.5 4.5 12 2z"/></svg>`;
+}
+function streakBadge(g, n) {
+  return `<span class="badge" style="color:${g.color};background:${rgba(g.color, .18)}">${flame(g.color)}${n} day streak</span>`;
+}
+
+// ---------- Storage ----------
+let canStore = true;
+try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { canStore = false; }
+function loadDB() {
+  try {
+    if (canStore) {
+      const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.goals)) return { goals: d.goals, done: d.done || {}, notes: d.notes || {}, reasons: d.reasons || {} };
+      }
+    }
+  } catch (e) {}
+  return { goals: [], done: {}, notes: {}, reasons: {} };
+}
+let db = loadDB();
+function save() { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+
+// ---------- State ----------
+const T0 = todayKey();
+const S = {
+  tab: 'home', detail: null, form: null,
+  viewDay: T0, selDay: T0, calMonth: monthStart(T0), openDays: {},
+  range: 'month', detailRange: 'month',
+  from: addDays(T0, -29), to: T0, selected: null,
+  rep: {}
+};
+
+// ---------- Goal logic ----------
+function isDone(k, id) { return !!(db.done[k] && db.done[k][id]); }
+function setDone(k, id, v) { db.done[k] = db.done[k] || {}; if (v) db.done[k][id] = true; else delete db.done[k][id]; save(); }
+function getReason(k, id) { return (db.reasons[k] && db.reasons[k][id]) || ''; }
+function setReason(k, id, r) {
+  db.reasons[k] = db.reasons[k] || {};
+  if (db.reasons[k][id] === r) delete db.reasons[k][id]; else db.reasons[k][id] = r;
+  save();
+}
+function schedFor(g, k) { return g.days.indexOf(parseKey(k).getDay()) >= 0; }
+function goalsOn(k) { return db.goals.filter(g => schedFor(g, k) && (!g.retired || isDone(k, g.id))); }
+function countDone(g) { let n = 0; Object.keys(db.done).forEach(k => { if (db.done[k][g.id]) n++; }); return n; }
+function streak(g) {
+  let k = todayKey();
+  if (schedFor(g, k) && !isDone(k, g.id)) k = addDays(k, -1);
+  let n = 0;
+  for (let i = 0; i < 730; i++) {
+    if (schedFor(g, k)) { if (isDone(k, g.id)) n++; else break; }
+    k = addDays(k, -1);
+  }
+  return n;
+}
+function missedUnanswered(k) {
+  return goalsOn(k).filter(g => !isDone(k, g.id) && !getReason(k, g.id));
+}
+// Per-goal analysis for a date range. Today is skipped until it has a completion.
+function goalReport(g, keys) {
+  const t = todayKey();
+  let s = 0, d = 0;
+  const missed = [], doneDays = [], strip = [], reasons = {};
+  keys.forEach(k => {
+    if (k > t || !schedFor(g, k)) return;
+    const dn = isDone(k, g.id);
+    if (g.retired && !dn) return;
+    if (k === t && !dn) return;
+    s++;
+    if (dn) { d++; doneDays.push(k); strip.push({ k, dn: true }); }
+    else {
+      const r = getReason(k, g.id) || 'No reason yet';
+      missed.push({ k, r });
+      reasons[r] = (reasons[r] || 0) + 1;
+      strip.push({ k, dn: false });
+    }
+  });
+  const top3 = Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return { s, d, pct: s ? Math.round(d / s * 100) : 0, missed, doneDays, strip, reasons, top3 };
+}
+function rangeFor(mode, anchor) {
+  const t = todayKey();
+  if (mode === 'week') return [addDays(t, -6), t];
+  if (mode === 'month') return [monthStart(anchor), minK(monthEnd(anchor), t)];
+  if (mode === 'quarter') { const d = parseKey(monthStart(anchor)); d.setMonth(d.getMonth() - 2); return [keyOf(d), minK(monthEnd(anchor), t)]; }
+  let a = S.from || addDays(t, -29), b = S.to || t;
+  if (a > b) { const x = a; a = b; b = x; }
+  return [a, b];
+}
+function stats(keys, ids) {
+  const t = todayKey();
+  let s = 0, d = 0;
+  const goals = db.goals.filter(g => !ids || ids.indexOf(g.id) >= 0);
+  const per = {};
+  goals.forEach(g => per[g.id] = { s: 0, d: 0 });
+  keys.forEach(k => {
+    if (k > t) return;
+    goals.forEach(g => {
+      if (!schedFor(g, k)) return;
+      const dn = isDone(k, g.id);
+      if (g.retired && !dn) return;
+      if (k === t && !dn) return;
+      s++; per[g.id].s++;
+      if (dn) { d++; per[g.id].d++; }
+    });
+  });
+  return { s, d, pct: s ? Math.round(d / s * 100) : 0, per };
+}
+function activeKey() {
+  if (S.tab === 'cal') return S.selDay;
+  if (S.tab === 'today') return S.viewDay;
+  return todayKey();
+}
+
+// ---------- Charts ----------
+function donut(pct, color, label) {
+  const r = 46, C = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  const dash = (C * p / 100).toFixed(1);
+  return `<svg viewBox="0 0 120 120" width="140" height="140">
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#2c2c2e" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${dash} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="62" text-anchor="middle" fill="#f2f2f7" font-size="22" font-weight="700" font-family="-apple-system,sans-serif">${pct}</text>
+    <text x="60" y="80" text-anchor="middle" fill="#8e8e93" font-size="10" font-family="-apple-system,sans-serif">${label}</text>
+  </svg>`;
+}
+function pie(slices) {
+  const total = slices.reduce((a, x) => a + x.v, 0);
+  if (!total) return '<div class="muted">No completions in this range yet.</div>';
+  let a0 = -Math.PI / 2, out = '';
+  slices.forEach(x => {
+    if (!x.v) return;
+    if (x.v === total) { out += `<circle cx="100" cy="100" r="90" fill="${x.c}"/>`; return; }
+    const a1 = a0 + x.v / total * 2 * Math.PI;
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const x0 = (100 + 90 * Math.cos(a0)).toFixed(2), y0 = (100 + 90 * Math.sin(a0)).toFixed(2);
+    const x1 = (100 + 90 * Math.cos(a1)).toFixed(2), y1 = (100 + 90 * Math.sin(a1)).toFixed(2);
+    out += `<path d="M100 100 L${x0} ${y0} A90 90 0 ${large} 1 ${x1} ${y1} Z" fill="${x.c}" stroke="#1c1c1e" stroke-width="2"/>`;
+    a0 = a1;
+  });
+  return `<svg viewBox="0 0 200 200" width="170" height="170">${out}</svg>`;
+}
+// Horizontal bars. The first item gets the highlight color; the rest are grey.
+function hbars(items, color) {
+  const max = Math.max(1, ...items.map(i => i.n));
+  return items.map((i, idx) => `<div class="hrow"><span>${esc(i.label)}</span><b>${i.n}</b></div>
+    <div class="htrack"><div class="hfill" style="width:${Math.round(i.n / max * 100)}%;background:${idx === 0 ? color : '#636366'}"></div></div>`).join('');
+}
+
+// ---------- Shared pieces ----------
+function monthNavHtml() {
+  const d = parseKey(S.calMonth);
+  return `<div class="row" style="margin-bottom:10px">
+    <button class="round" data-act="calmonth" data-n="-1">${ico('left')}</button>
+    <b>${d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>
+    <button class="round" data-act="calmonth" data-n="1">${ico('right')}</button></div>`;
+}
+function monthGrid(g) {
+  const keys = monthKeys(S.calMonth);
+  const t = todayKey();
+  const first = parseKey(keys[0]).getDay();
+  let cells = WK_HTML;
+  for (let i = 0; i < first; i++) cells += `<div></div>`;
+  keys.forEach(k => {
+    const on = schedFor(g, k), dn = isDone(k, g.id), past = k <= t;
+    let bg = '#2c2c2e', col = '#636366';
+    if (on) {
+      if (dn) { bg = g.color; col = '#000'; }
+      else if (past) { bg = rgba(g.color, .2); col = g.color; }
+      else { bg = '#2c2c2e'; col = '#8e8e93'; }
+    }
+    const act = on && past ? `data-act="toggle" data-k="${k}" data-id="${g.id}"` : '';
+    cells += `<button class="mcell ${k === t ? 'today' : ''}" ${act} style="background:${bg};color:${col};opacity:${on ? 1 : .3}">${parseKey(k).getDate()}</button>`;
+  });
+  return `<div class="cal">${cells}</div>`;
+}
+function reasonRow(k, g) {
+  const cur = getReason(k, g.id);
+  const chips = REASONS.map(r => {
+    const on = cur === r;
+    return `<button class="chip" style="${on ? `background:${g.color};color:#000` : ''}" data-act="reason" data-k="${k}" data-id="${g.id}" data-r="${esc(r)}">${esc(r)}</button>`;
+  }).join('');
+  return `<div class="pill-item" style="flex-direction:column;align-items:flex-start;gap:4px">
+    <span>${esc(g.emoji)} ${esc(g.name)}</span><div>${chips}</div></div>`;
+}
+function yesterdayPrompt() {
+  const y = addDays(todayKey(), -1);
+  const miss = missedUnanswered(y);
+  if (!miss.length) return '';
+  return `<div class="card" style="border:1px solid var(--accent)">
+    <b>Yesterday, ${fmtLong(y)}</b>
+    <div class="muted" style="margin:4px 0 6px">You missed ${miss.length} goal${miss.length > 1 ? 's' : ''}. Why?</div>
+    ${miss.map(g => reasonRow(y, g)).join('')}
+  </div>`;
+}
+
+// ---------- Views ----------
+function render() {
+  const ak = activeKey();
+  $('#today-label').textContent = parseKey(ak).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+  $('#motto').textContent = mottoFor(ak);
+  let html;
+  const openGoal = S.detail ? db.goals.find(x => x.id === S.detail) : null;
+  if (S.tab === 'form') html = renderForm();
+  else if (openGoal) html = renderDetail(openGoal);
+  else {
+    S.detail = null;
+    const views = { home: renderHome, today: renderToday, cal: renderCalendar, reports: renderReports, data: renderData };
+    html = (views[S.tab] || renderHome)();
+  }
+  $('#app').innerHTML = html;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', S.tab === b.dataset.tab));
+}
+
+function renderHome() {
+  if (!db.goals.length) return `<div class="card muted">No goals yet. Tap + to add your first goal. Each goal gets its own emoji, color, and active days.</div>`;
+  const t = todayKey();
+  let html = monthNavHtml();
+  db.goals.forEach(g => {
+    html += `<div class="card" style="background:${rgba(g.color, .1)}">
+      <div class="row">
+        <span style="font-size:17px;font-weight:600"><span class="emoji">${esc(g.emoji)}</span>${esc(g.name)}</span>
+        <button data-act="open" data-id="${g.id}">${streakBadge(g, streak(g))}</button>
+      </div>
+      <div class="muted" style="margin:6px 0 10px">${isDone(t, g.id) ? 'Done today' : 'Not yet today'} · ${countDone(g)} total · tap a day to mark it</div>
+      ${monthGrid(g)}
+    </div>`;
+  });
+  return html;
+}
+
+function renderToday() {
+  const k = S.viewDay;
+  const list = goalsOn(k);
+  const nav = `<div class="row" style="margin-bottom:12px">
+    <button class="round" data-act="vday" data-n="-1">${ico('left')}</button>
+    <div style="text-align:center"><div style="font-weight:600">${fmtLong(k)}</div>
+      ${k === todayKey() ? '<div class="muted">Today</div>' : '<button class="ghost" data-act="today" style="margin-top:4px">Back to today</button>'}</div>
+    <button class="round" data-act="vday" data-n="1">${ico('right')}</button></div>`;
+  const prompt = S.viewDay === todayKey() ? yesterdayPrompt() : '';
+  if (!list.length) return prompt + nav + `<div class="card muted">Nothing scheduled for this day.</div>`;
+  const doneN = list.filter(g => isDone(k, g.id)).length;
+  return prompt + nav + `<div class="muted" style="margin:4px 4px 10px">${doneN} of ${list.length} done</div>` +
+    list.map(g => {
+      const dn = isDone(k, g.id);
+      return `<div class="card row" style="border-left:5px solid ${g.color}">
+        <div>
+          <div style="font-weight:600"><span class="emoji">${esc(g.emoji)}</span><span data-act="open" data-id="${g.id}">${esc(g.name)}</span></div>
+          <div style="margin-top:6px">${streakBadge(g, streak(g))}</div>
+        </div>
+        <button class="check" style="${dn ? `background:${g.color};border-color:${g.color}` : ''}" data-act="toggle" data-k="${k}" data-id="${g.id}">${dn ? '&#10003;' : ''}</button>
+      </div>`;
+    }).join('');
+}
+
+function dayCell(k, t, sel) {
+  const sched = goalsOn(k);
+  const dn = sched.filter(g => isDone(k, g.id)).length;
+  let tint = '';
+  if (sched.length && k <= t) {
+    tint = dn === sched.length ? 'rgba(48,209,88,.25)' : dn === 0 ? 'rgba(255,69,58,.18)' : 'rgba(255,159,10,.18)';
+  }
+  const dots = sched.map(g => `<span class="dot" style="background:${isDone(k, g.id) ? g.color : rgba(g.color, .22)}">${esc(g.emoji)}</span>`).join('');
+  return `<button class="dcell ${k === t ? 'today' : ''} ${sel ? 'sel' : ''}" style="${tint ? `background:${tint}` : ''}" data-act="selday" data-k="${k}">
+    <span class="num">${parseKey(k).getDate()}</span><span class="dots">${dots}</span></button>`;
+}
+
+function dayPanel(k) {
+  const t = todayKey();
+  const list = goalsOn(k);
+  if (!list.length) return `<div class="card muted">No goals were scheduled for ${fmtLong(k)}.</div>`;
+  const dn = list.filter(g => isDone(k, g.id)).length;
+  const future = k > t;
+  const missed = !future && k < t ? list.filter(g => !isDone(k, g.id)) : [];
+  return `<div class="card">
+    <div class="row"><b>${fmtLong(k)}</b><span class="muted">${dn} of ${list.length} completed</span></div>
+    <div class="muted" style="margin:6px 0 10px">${future ? 'Upcoming day' : 'Tap a goal to mark it done or undone'}</div>
+    <div class="tiles">${list.map(g => {
+      const d = isDone(k, g.id);
+      const style = d ? `background:${g.color};color:#000` : `background:var(--card2);color:var(--dim);border:1px dashed ${rgba(g.color, .6)}`;
+      const act = future ? '' : `data-act="toggle" data-k="${k}" data-id="${g.id}"`;
+      return `<button class="tile" style="${style}" ${act}>
+        <span style="font-size:22px">${esc(g.emoji)}</span>
+        <small>${d ? 'Completed' : 'Not done'}</small>
+        <b style="font-size:13px">${esc(g.name)}</b></button>`;
+    }).join('')}</div>
+    ${missed.length ? `<div class="section-title">Why you missed</div>${missed.map(g => reasonRow(k, g)).join('')}` : ''}
+  </div>`;
+}
+
+function renderCalendar() {
+  if (!db.goals.length) return `<div class="card muted">Add goals first using the + button.</div>`;
+  const keys = monthKeys(S.calMonth);
+  const t = todayKey();
+  const first = parseKey(keys[0]).getDay();
+  let cells = WK_HTML;
+  for (let i = 0; i < first; i++) cells += `<div class="dcell empty"></div>`;
+  keys.forEach(k => { cells += dayCell(k, t, k === S.selDay); });
+  const so = stats(keys.filter(k => k <= t), null);
+  return `${monthNavHtml()}
+    <div class="card row"><span class="muted">Month so far</span><b>${so.pct}% · ${so.d}/${so.s}</b></div>
+    <div class="cal" style="margin-bottom:14px">${cells}</div>
+    <div class="muted" style="margin-bottom:10px">Colored = all done · Orange = some done · Red = none done · Dimmed dots = not done.</div>
+    ${dayPanel(S.selDay)}`;
+}
+
+function renderDetail(g) {
+  const [from, to] = rangeFor(S.detailRange, S.calMonth);
+  const keys = rangeKeys(from, to);
+  const s = stats(keys, [g.id]);
+  const p = s.per[g.id] || { s: 0, d: 0 };
+  const pct = p.s ? Math.round(p.d / p.s * 100) : 0;
+  const t = todayKey();
+  const list = keys.slice().reverse().filter(k => schedFor(g, k) && k <= t);
+  const dayRows = list.map(k => {
+    const dn = isDone(k, g.id);
+    const open = !!S.openDays['g' + k];
+    const why = !dn && getReason(k, g.id) ? ` · ${esc(getReason(k, g.id))}` : '';
+    return `<div class="day-row">
+      <button class="row" data-act="dayopen" data-k="g${k}"><span>${fmtLong(k)}</span>
+        <span style="color:${dn ? g.color : 'var(--red)'}">${dn ? 'Done' : 'Missed' + why}</span></button>
+      ${open ? `<div class="pill-item"><span class="muted">Change this day</span>
+        <button class="ghost" data-act="toggle" data-k="${k}" data-id="${g.id}">${dn ? 'Undo' : 'Mark done'}</button></div>` : ''}
+      ${open && !dn && k < t ? reasonRow(k, g) : ''}
+    </div>`;
+  }).join('') || '<div class="card muted">No scheduled days in this range.</div>';
+
+  return `<div class="row">
+      <button class="round" data-act="back">${ico('left')}</button>
+      <b>${esc(g.name)}</b>
+      <button class="round" data-act="editgoal" data-id="${g.id}">${ico('edit')}</button>
+    </div>
+    <div class="card" style="margin-top:12px;background:${rgba(g.color, .12)}">
+      <div class="row">
+        <span style="font-size:36px">${esc(g.emoji)}</span>
+        ${streakBadge(g, streak(g))}
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:space-around">
+        <div style="text-align:center"><div class="muted">Done</div><b style="font-size:22px">${p.d}</b></div>
+        <div style="text-align:center"><div class="muted">Scheduled</div><b style="font-size:22px">${p.s}</b></div>
+        <div style="text-align:center"><div class="muted">Rate</div><b style="font-size:22px;color:${g.color}">${pct}%</b></div>
+      </div>
+    </div>
+    <div class="seg" style="margin-bottom:12px">
+      ${[['week','7 days'],['month','Month'],['quarter','3 months']].map(([r, l]) =>
+        `<button class="${S.detailRange === r ? 'on' : ''}" data-act="detailrange" data-r="${r}">${l}</button>`).join('')}
+    </div>
+    <div class="card">${monthNavHtml()}${monthGrid(g)}</div>
+    <div class="section-title">Days in this range</div>
+    ${dayRows}
+    <div class="row" style="margin-top:16px">
+      <button class="ghost" data-act="retire" data-id="${g.id}">${g.retired ? 'Restore' : 'Retire'}</button>
+      <button class="ghost danger" data-act="delete" data-id="${g.id}">Delete goal</button>
+    </div>`;
+}
+
+// One goal's card in Reports: status, top reasons, and an expandable day log.
+function goalCard(g, r) {
+  const open = !!S.rep[g.id];
+  let status = ['No data', '#636366'];
+  if (r.s) {
+    if (r.pct >= 80) status = ['Consistent', '#30d158'];
+    else if (r.pct < 60) status = ['Needs work', '#ff453a'];
+    else status = ['Mixed', '#ff9f0a'];
+  }
+  const top = r.top3.map(([label, n]) => ({ label, n }));
+  const summary = r.s
+    ? `${r.pct}% · ${r.d} on point · ${r.missed.length} missed of ${r.s} days`
+    : 'No scheduled days in this range';
+  const dayLog = open ? `
+    <div class="strip">${r.strip.map(x => `<span class="sq2" title="${esc(fmtLong(x.k))} ${x.dn ? 'on point' : 'missed'}" style="background:${x.dn ? g.color : 'rgba(255,69,58,.45)'}"></span>`).join('') || '<span class="muted">No days yet</span>'}</div>
+    <div class="muted">Colored = on point · Red = missed</div>
+    <div class="section-title">Missed days and reasons</div>
+    ${r.missed.length ? r.missed.slice().reverse().map(m => `<div class="day-row" style="margin-bottom:6px"><div class="muted">${fmtLong(m.k)}</div>${reasonRow(m.k, g)}</div>`).join('') : '<div class="muted">No missed days.</div>'}
+    <div class="section-title">On point days</div>
+    <div class="muted">${r.doneDays.length ? r.doneDays.slice().reverse().map(fmtLong).join(' · ') : 'None yet'}</div>`
+    : '';
+  return `<div class="card" style="background:${rgba(g.color, .1)}">
+    <div class="row">
+      <span style="font-weight:600">${esc(g.emoji)} ${esc(g.name)}</span>
+      <span class="tag" style="background:${rgba(status[1], .2)};color:${status[1]}">${status[0]}</span>
+    </div>
+    <div class="muted" style="margin:6px 0 4px">${summary}</div>
+    ${r.missed.length ? `<div class="section-title" style="margin:10px 0 0">Top reasons for missing</div>${hbars(top, g.color)}` : ''}
+    <button class="ghost" style="width:100%;margin-top:12px" data-act="repopen" data-id="${g.id}">${open ? 'Hide days' : 'View days'}</button>
+    ${dayLog}
+  </div>`;
+}
+
+function renderReports() {
+  if (!db.goals.length) return `<div class="card muted">Add goals to see reports.</div>`;
+  const t = todayKey();
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  const [from, to] = rangeFor(S.range, t);
+  const keys = rangeKeys(from, to);
+  const ids = S.selected || db.goals.map(g => g.id);
+  const rows = db.goals.filter(g => ids.indexOf(g.id) >= 0).map(g => ({ g, ...goalReport(g, keys) }));
+
+  let tS = 0, tD = 0;
+  rows.forEach(r => { tS += r.s; tD += r.d; });
+  const pct = tS ? Math.round(tD / tS * 100) : 0;
+  const label = { week: 'last 7 days', month: 'this month', quarter: 'last 3 months', custom: 'selected dates' }[S.range];
+
+  const ranked = rows.filter(r => r.s > 0).sort((a, b) => b.pct - a.pct);
+  const strong = ranked.slice(0, 2);
+  const weak = ranked.slice().reverse().filter(r => r.pct < 100).slice(0, 2);
+  const missedRows = rows.filter(r => r.missed.length > 0).sort((a, b) => b.missed.length - a.missed.length);
+
+  // Reasons across all goals in this range
+  const overall = {};
+  rows.forEach(r => Object.entries(r.reasons).forEach(([k, n]) => { overall[k] = (overall[k] || 0) + n; }));
+  const ov = Object.entries(overall).sort((a, b) => b[1] - a[1]);
+  const totalMissed = ov.reduce((a, x) => a + x[1], 0);
+  const topReason = ov.length ? ov[0][0] : null;
+
+  let html = `<div class="seg" style="margin-bottom:10px">
+    ${[['week','7 days'],['month','Month'],['quarter','3 months'],['custom','Custom']].map(([r, l]) =>
+      `<button class="${S.range === r ? 'on' : ''}" data-act="range" data-r="${r}">${l}</button>`).join('')}
+  </div>`;
+  if (S.range === 'custom') {
+    html += `<div class="card row"><input type="date" id="from" value="${from}"><input type="date" id="to" value="${to}"></div>`;
+  }
+
+  html += `<div class="card" style="text-align:center">
+    <div class="muted">${greet}. Your report for the ${label}.</div>
+    <div style="margin:10px 0">${donut(pct, '#30d158', 'score / 100')}</div>
+    <div class="muted">${fmtLong(from)} – ${fmtLong(to)}</div>
+    <div class="quote" style="margin-top:10px">“${esc(mottoFor(t))}”</div>
+  </div>`;
+
+  html += `<div class="section-title">Goals in this report</div>
+    <div style="margin-bottom:10px">${db.goals.map(g =>
+      `<span class="chip ${ids.indexOf(g.id) >= 0 ? '' : 'off'}" data-act="chip" data-id="${g.id}" style="border-left:3px solid ${g.color}">${esc(g.emoji)} ${esc(g.name)}</span>`).join('')}</div>`;
+
+  html += `<div class="section-title">Goal by goal</div>`;
+  if (!rows.length) html += `<div class="card muted">No goals selected.</div>`;
+  rows.forEach(r => { html += goalCard(r.g, r); });
+
+  html += `<div class="section-title">Why you missed, all goals</div><div class="card">`;
+  if (!totalMissed) {
+    html += `<div class="muted">No missed goals in this range. Nice work.</div>`;
+  } else {
+    html += `<div style="font-size:15px">Your top reason is <b style="color:var(--red)">${esc(topReason)}</b>, with ${overall[topReason]} of ${totalMissed} misses.</div>`;
+    html += hbars(ov.map(([label, n]) => ({ label, n })), 'var(--red)');
+    html += `<div class="muted" style="margin-top:10px">${esc(SUGGEST[topReason] || SUGGEST['No reason yet'])}</div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="section-title">Most missed goals</div><div class="card">
+    ${missedRows.length ? missedRows.slice(0, 5).map(r => {
+      const top = r.top3[0] ? r.top3[0][0] : '';
+      return `<div class="pill-item"><span>${esc(r.g.emoji)} ${esc(r.g.name)}</span><span class="muted">${r.missed.length} missed${top ? ' · ' + esc(top) : ''}</span></div>`;
+    }).join('') : '<div class="muted">Nothing missed in this range.</div>'}</div>`;
+
+  html += `<div class="section-title">Completions by goal</div>
+    <div class="card">
+      <div style="display:flex;justify-content:center">${pie(rows.map(r => ({ v: r.d, c: r.g.color })))}</div>
+      ${rows.filter(r => r.d > 0).map(r => `<div class="pill-item"><span><span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:${r.g.color};margin-right:6px"></span>${esc(r.g.emoji)} ${esc(r.g.name)}</span><span>${r.d} done</span></div>`).join('')}
+    </div>`;
+
+  html += `<div class="section-title">Strengths</div><div class="card">
+    ${strong.length ? strong.map(r => `<div class="pill-item"><span>${esc(r.g.emoji)} ${esc(r.g.name)}</span><b style="color:${r.g.color}">${r.pct}%</b></div>`).join('') : '<div class="muted">Log a few days to see your strengths.</div>'}</div>`;
+  html += `<div class="section-title">Weak spots</div><div class="card">
+    ${weak.length ? weak.map(r => `<div class="pill-item"><span>${esc(r.g.emoji)} ${esc(r.g.name)}</span><b style="color:${r.g.color}">${r.pct}%</b></div>`).join('') : '<div class="muted">No weak spots in this range. Keep it up.</div>'}</div>`;
+
+  if (weak.length) {
+    const w = weak[0];
+    const key = `${from}|${to}|${w.g.id}`;
+    html += `<div class="card">
+      <div style="font-weight:600;margin-bottom:8px">What happened with ${esc(w.g.emoji)} ${esc(w.g.name)}?</div>
+      <textarea id="note" data-key="${esc(key)}" rows="3" placeholder="One honest line helps you spot the pattern.">${esc(db.notes[key] || '')}</textarea>
+      <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="primary" data-act="savenote">Save note</button></div>
+    </div>`;
+  }
+  return html;
+}
+
+function blankForm() {
+  return { id: null, name: '', emoji: '', color: PALETTE[db.goals.length % PALETTE.length], days: [0,1,2,3,4,5,6] };
+}
+function readForm() {
+  const f = S.form; if (!f) return;
+  const n = $('#f-name'), e = $('#f-emoji');
+  if (n) f.name = n.value;
+  if (e) f.emoji = e.value;
+}
+function renderForm() {
+  const f = S.form || blankForm();
+  return `<div class="row" style="margin-bottom:6px">
+      <button class="round" data-act="cancelform">${ico('left')}</button>
+      <b>${f.id ? 'Edit goal' : 'New goal'}</b>
+      <span style="width:42px"></span></div>
+    <div class="card">
+      <label class="lbl">Name</label>
+      <input type="text" id="f-name" value="${esc(f.name)}" placeholder="e.g. Drink water">
+      <label class="lbl">Emoji</label>
+      <input type="text" id="f-emoji" value="${esc(f.emoji)}" placeholder="💧">
+      <label class="lbl">Color (20 options)</label>
+      <div class="swatches">
+        ${PALETTE.map(c => `<button class="swatch ${c === f.color ? 'on' : ''}" style="background:${c}" data-act="pickcolor" data-col="${c}"></button>`).join('')}
+      </div>
+      <label class="lbl">Active days</label>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
+        ${DAYS.map((n, i) => `<button class="chip ${f.days.indexOf(i) >= 0 ? '' : 'off'}" data-act="fday" data-wd="${i}">${n}</button>`).join('')}
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="ghost" data-act="cancelform">Cancel</button>
+        <button class="primary" data-act="saveform">Save goal</button>
+      </div>
+    </div>`;
+}
+function saveGoal() {
+  readForm();
+  const f = S.form; if (!f) return;
+  if (!f.name.trim()) { alert('Please enter a name.'); return; }
+  if (!f.days.length) { alert('Pick at least one active day.'); return; }
+  if (f.id) {
+    const g = db.goals.find(x => x.id === f.id);
+    if (g) { g.name = f.name.trim(); g.emoji = f.emoji.trim(); g.color = f.color; g.days = [...f.days].sort((a, b) => a - b); }
+  } else {
+    db.goals.push({ id: uid(), name: f.name.trim(), emoji: f.emoji.trim(), color: f.color, days: [...f.days].sort((a, b) => a - b), retired: false });
+  }
+  S.form = null; S.tab = 'home'; S.detail = null;
+  save();
+}
+
+function renderData() {
+  return `<div class="card">
+      <b>Backup and move</b>
+      <p class="muted">Download your goals, check-offs, and reasons as a file. Import it into another copy of the app to get the same data.</p>
+      <button class="primary" data-act="export">Download backup</button>
+    </div>
+    <div class="card">
+      <b>Import backup</b>
+      <p class="muted">This replaces the data in this copy of the app.</p>
+      <input type="file" id="import" accept="application/json,.json">
+    </div>
+    <div class="card">
+      <b>Danger zone</b>
+      <p class="muted">Clear all goals and history in this copy of the app.</p>
+      <button class="ghost danger" data-act="reset">Clear everything</button>
+    </div>
+    ${canStore ? '' : '<p class="muted">Storage is blocked in this view, so data will not survive a reload. Download a backup before closing.</p>'}`;
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'habits-backup-' + todayKey() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importFile(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!Array.isArray(d.goals)) throw new Error('bad');
+      if (!confirm('Replace the data in this copy of the app with this file?')) return;
+      db = { goals: d.goals, done: d.done || {}, notes: d.notes || {}, reasons: d.reasons || {} };
+      S.detail = null; save(); render();
+      alert('Imported.');
+    } catch (err) { alert('That file is not a valid habit backup.'); }
+  };
+  r.readAsText(file);
+}
+
+// ---------- Events ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, d = el.dataset;
+  switch (a) {
+    case 'tab': S.tab = d.tab; S.detail = null; S.form = null; break;
+    case 'open': S.detail = d.id; S.openDays = {}; S.form = null; break;
+    case 'back': S.detail = null; break;
+    case 'newgoal': S.form = blankForm(); S.tab = 'form'; S.detail = null; break;
+    case 'editgoal': {
+      const g = db.goals.find(x => x.id === d.id);
+      if (g) { S.form = { ...g, days: [...g.days] }; S.tab = 'form'; S.detail = null; }
+      break;
+    }
+    case 'cancelform': S.form = null; S.tab = 'home'; break;
+    case 'pickcolor': readForm(); if (S.form) S.form.color = d.col; break;
+    case 'fday': {
+      readForm();
+      if (S.form) {
+        const w = Number(d.wd), i = S.form.days.indexOf(w);
+        if (i >= 0) S.form.days.splice(i, 1); else S.form.days.push(w);
+        S.form.days.sort((x, y) => x - y);
+      }
+      break;
+    }
+    case 'saveform': saveGoal(); break;
+    case 'toggle': setDone(d.k, d.id, !isDone(d.k, d.id)); break;
+    case 'reason': setReason(d.k, d.id, d.r); break;
+    case 'vday': S.viewDay = addDays(S.viewDay, Number(d.n)); break;
+    case 'today': S.viewDay = todayKey(); S.selDay = todayKey(); break;
+    case 'selday': S.selDay = d.k; break;
+    case 'calmonth': {
+      const x = parseKey(S.calMonth); x.setMonth(x.getMonth() + Number(d.n));
+      S.calMonth = keyOf(x); S.selDay = monthStart(S.calMonth);
+      break;
+    }
+    case 'dayopen': S.openDays[d.k] = !S.openDays[d.k]; break;
+    case 'repopen': S.rep[d.id] = !S.rep[d.id]; break;
+    case 'detailrange': S.detailRange = d.r; break;
+    case 'range': S.range = d.r; break;
+    case 'chip': {
+      const ids = S.selected || db.goals.map(g => g.id);
+      const i = ids.indexOf(d.id);
+      S.selected = i >= 0 ? ids.filter(x => x !== d.id) : [...ids, d.id];
+      break;
+    }
+    case 'savenote': {
+      const ta = $('#note');
+      if (ta) { db.notes[ta.dataset.key] = ta.value; save(); }
+      break;
+    }
+    case 'retire': {
+      const g = db.goals.find(x => x.id === d.id);
+      if (g) { g.retired = !g.retired; save(); }
+      break;
+    }
+    case 'delete': {
+      if (!confirm('Delete this goal and all its history?')) return;
+      db.goals = db.goals.filter(x => x.id !== d.id);
+      Object.keys(db.done).forEach(k => { delete db.done[k][d.id]; });
+      Object.keys(db.reasons).forEach(k => { delete db.reasons[k][d.id]; });
+      S.detail = null; save();
+      break;
+    }
+    case 'export': exportData(); return;
+    case 'reset': {
+      if (!confirm('Clear all goals and history in this copy of the app?')) return;
+      db = { goals: [], done: {}, notes: {}, reasons: {} }; S.detail = null; save();
+      break;
+    }
+  }
+  render();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'import') { importFile(t.files[0]); return; }
+  if (t.id === 'from' && t.value) S.from = t.value;
+  else if (t.id === 'to' && t.value) S.to = t.value;
+  else return;
+  render();
+});
+
+// ---------- Start ----------
+try { render(); } catch (err) {
+  document.body.insertAdjacentHTML('afterbegin', '<p style="color:#ff453a">Error: ' + esc(err.message) + '</p>');
+}
+</script>
+</body>
+</html>
